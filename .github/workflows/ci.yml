@@ -1,0 +1,31 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: disposable-ci-password
+          POSTGRES_DB: expense_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d expense_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      EXPENSE_TEST_DATABASE_URL: postgresql+asyncpg://postgres:disposable-ci-password@127.0.0.1:5432/expense_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.8.13"
+          python-version: "3.12"
+      - run: uv sync --frozen --extra lint
+      - run: make lint
+      - run: make test
+      - run: uv run --no-sync semgrep scan --config .semgrep/rules.yaml --error --metrics=off --disable-version-check expense_agent app scripts tests .agents/scripts
+      - run: uv run --no-sync pre-commit run --all-files
+      - run: uv build

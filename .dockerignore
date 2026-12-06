@@ -1,0 +1,17 @@
+.git/
+.venv/
+.env
+.env.*
+!.env.example
+.agents/
+.codex/
+.aws/
+.google-agents-cli/
+artifacts/
+tests/
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+**/*.sqlite*
+**/*-key.json
+**/credentials*.json

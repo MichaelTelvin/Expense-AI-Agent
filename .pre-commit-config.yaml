@@ -1,0 +1,53 @@
+default_install_hook_types: [pre-commit]
+
+repos:
+  - repo: local
+    hooks:
+      - id: end-of-file-fixer
+        name: Fix end of files
+        entry: uv run --no-sync end-of-file-fixer
+        language: system
+        types: [text]
+
+      - id: trailing-whitespace
+        name: Trim trailing whitespace
+        entry: uv run --no-sync trailing-whitespace-fixer
+        language: system
+        types: [text]
+
+      - id: semgrep
+        name: Semgrep security scan
+        # pre-commit runs hooks from the Git repository root.
+        entry: uv run --no-sync semgrep scan --config .semgrep/rules.yaml --error --metrics=off --disable-version-check
+        language: system
+        types: [python]
+
+      - id: detect-private-key
+        name: Detect private keys
+        entry: uv run --no-sync detect-private-key
+        language: system
+        types: [text]
+
+      - id: check-yaml
+        name: Validate YAML
+        entry: uv run --no-sync check-yaml
+        language: system
+        types: [yaml]
+
+      - id: check-toml
+        name: Validate TOML
+        entry: uv run --no-sync check-toml
+        language: system
+        types: [toml]
+
+      - id: ruff
+        name: Ruff lint
+        entry: uv run --no-sync python -m ruff check
+        language: system
+        types: [python]
+
+      - id: ruff-format
+        name: Ruff format
+        entry: uv run --no-sync python -m ruff format --check
+        language: system
+        types: [python]
